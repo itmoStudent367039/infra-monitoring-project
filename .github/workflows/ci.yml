@@ -1,0 +1,20 @@
+name: Monitoring CI
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax
+        run: |
+          bash -n check_api.sh
+          bash -n analyze_logs.sh
+      - name: Error handling and log statistics
+        run: bash tests/test.sh
+      - name: Public API returns HTTP 200
+        run: ./check_api.sh https://httpbin.org/status/200

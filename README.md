@@ -42,3 +42,14 @@ docker compose down
 ```
 
 Запрос проходит через nginx на 127.0.0.1:80 к api:8080 по внутренней сети monitoring. Ожидается HTTP 200 и текст `Monitoring Service Active`. Порт API на хосте не публикуется.
+
+## Проверки PR
+
+При открытии, повторном открытии и обновлении PR GitHub Actions проверяет синтаксис, ошибки аргументов, недопустимый URL и сводку журнала во временном каталоге. Последний шаг требует доступа к httpbin.org и завершается успешно только при HTTP 200.
+
+```bash
+bash -n check_api.sh
+bash -n analyze_logs.sh
+bash tests/test.sh
+./check_api.sh https://httpbin.org/status/200
+```
