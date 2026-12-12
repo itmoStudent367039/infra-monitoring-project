@@ -53,3 +53,27 @@ bash -n analyze_logs.sh
 bash tests/test.sh
 ./check_api.sh https://httpbin.org/status/200
 ```
+
+## Перенос проекта по SSH и SCP
+
+Нужны OpenSSH, tar и доступ к серверу. Замените учебный адрес и пользователя. Создайте отдельный ключ с парольной фразой, если такого ключа ещё нет. Сверьте отпечаток сервера с администратором перед первым подключением. На сервер копируется только открытая часть ключа.
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/monitoring
+ssh-copy-id -i ~/.ssh/monitoring.pub deploy@example.org
+```
+
+Соберите архив из корня проекта и проверьте список файлов. В него входят только скрипты, конфигурация и инструкция.
+
+```bash
+tar -czf /tmp/infra-monitoring.tar.gz README.md check_api.sh analyze_logs.sh docker-compose.yml nginx/default.conf tests/test.sh
+tar -tf /tmp/infra-monitoring.tar.gz
+```
+
+Передайте архив по SCP и разверните его в новом каталоге на сервере с Docker Compose. Проверьте ответ локально на сервере через SSH.
+
+```bash
+scp -i ~/.ssh/monitoring /tmp/infra-monitoring.tar.gz deploy@example.org:~/
+ssh -i ~/.ssh/monitoring deploy@example.org 'mkdir monitoring && cd monitoring && tar -xzf ../infra-monitoring.tar.gz && docker compose up -d'
+ssh -i ~/.ssh/monitoring deploy@example.org 'curl http://localhost:80'
+```
