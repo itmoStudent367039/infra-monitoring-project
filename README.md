@@ -26,3 +26,19 @@ echo $?
 ```
 
 Каждый запуск **заменяет access.log в текущем каталоге** тестовыми данными. Не запускайте скрипт рядом с рабочим журналом. Для 300 запросов ожидаются 40 ошибок 4xx и 20 ошибок 5xx. Три наиболее частых адреса 192.168.1.10, .11 и .12 встречаются 120, 90 и 60 раз.
+
+## Локальный стенд
+
+Установите Docker с Compose v2 и освободите порт 80. Для первой загрузки образов нужен доступ к Docker Hub. Если отдельной команды docker-compose нет, используйте docker compose.
+
+```bash
+docker compose config --quiet
+docker-compose up -d
+docker compose exec -T proxy nginx -t
+docker-compose ps
+curl http://localhost:80
+./check_api.sh http://localhost:80
+docker compose down
+```
+
+Запрос проходит через nginx на 127.0.0.1:80 к api:8080 по внутренней сети monitoring. Ожидается HTTP 200 и текст `Monitoring Service Active`. Порт API на хосте не публикуется.
