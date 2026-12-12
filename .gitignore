@@ -1,0 +1,10 @@
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+build/
+dist/
+tmp/
+.env
+.idea/
